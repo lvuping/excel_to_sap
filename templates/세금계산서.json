@@ -1,0 +1,90 @@
+{
+  "name": "세금계산서",
+  "pages": "first",
+  "fields": [
+    {
+      "name": "작성일자",
+      "type": "date",
+      "anchor": "작성일자|작성 일자|작성연월일",
+      "lines": 2
+    },
+    {
+      "name": "승인번호",
+      "type": "text",
+      "anchor": "승인번호",
+      "direction": "right",
+      "pattern": "\\d{8}\\s*-?\\s*\\d{8}\\s*-?\\s*[0-9A-Za-z]{8}"
+    },
+    {
+      "name": "공급자_등록번호",
+      "type": "bizno",
+      "box": [
+        0,
+        0,
+        0.5,
+        1
+      ],
+      "anchor": "등록번호|사업자번호",
+      "direction": "right"
+    },
+    {
+      "name": "공급자_상호",
+      "type": "text",
+      "box": [
+        0,
+        0,
+        0.5,
+        1
+      ],
+      "anchor": "상호|법인명",
+      "direction": "right",
+      "stop": "성명|대표자"
+    },
+    {
+      "name": "공급받는자_등록번호",
+      "type": "bizno",
+      "box": [
+        0.5,
+        0,
+        1,
+        1
+      ],
+      "anchor": "등록번호|사업자번호",
+      "direction": "right"
+    },
+    {
+      "name": "공급받는자_상호",
+      "type": "text",
+      "box": [
+        0.5,
+        0,
+        1,
+        1
+      ],
+      "anchor": "상호|법인명",
+      "direction": "right",
+      "stop": "성명|대표자"
+    },
+    {
+      "name": "공급가액",
+      "type": "number",
+      "anchor": "공급가액"
+    },
+    {
+      "name": "세액",
+      "type": "number",
+      "anchor": "세액"
+    },
+    {
+      "name": "합계",
+      "type": "number",
+      "anchor": "합계금액|합계"
+    }
+  ],
+  "checks": [
+    {
+      "name": "합계 = 공급가액 + 세액",
+      "expr": "{합계} == {공급가액} + {세액}"
+    }
+  ]
+}

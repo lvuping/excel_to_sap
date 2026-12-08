@@ -1,0 +1,147 @@
+{
+ "gen-01-tax-invoice-hanbit": {
+  "doc_type": "TI",
+  "doc_date": "2026-11-25",
+  "doc_no": "20261125-41000077-90215538",
+  "supplier": {
+   "name": "한빛정밀 주식회사",
+   "tax_no": "1438154078"
+  },
+  "buyer": {
+   "name": "코웨이엔텍",
+   "tax_no": "2338109371"
+  },
+  "currency": "KRW",
+  "net_amount": 2220000,
+  "tax_amount": 222000,
+  "total_amount": 2442000,
+  "items": [
+   {
+    "description": "펌프 임펠러 가공",
+    "quantity": 4,
+    "unit": "EA",
+    "unit_price": 385000,
+    "amount": 1540000
+   },
+   {
+    "description": "샤프트 슬리브",
+    "quantity": 10,
+    "unit": "EA",
+    "unit_price": 42000,
+    "amount": 420000
+   },
+   {
+    "description": "기계 씰 교체 작업",
+    "quantity": 1,
+    "unit": "식",
+    "unit_price": 260000,
+    "amount": 260000
+   }
+  ],
+  "warnings": []
+ },
+ "gen-02-tax-invoice-green-logistics": {
+  "doc_type": "TI",
+  "doc_date": "2026-11-28",
+  "doc_no": "20261128-41000077-31877204",
+  "supplier": {
+   "name": "그린로지스 주식회사",
+   "tax_no": "2148651290"
+  },
+  "buyer": {
+   "name": "코웨이엔텍",
+   "tax_no": "2338109371"
+  },
+  "currency": "KRW",
+  "net_amount": 780000,
+  "tax_amount": 78000,
+  "total_amount": 858000,
+  "items": [
+   {
+    "description": "화물 운송 (인천항→평택)",
+    "quantity": 2,
+    "unit": "회",
+    "unit_price": 330000,
+    "amount": 660000
+   },
+   {
+    "description": "상하차 작업비",
+    "quantity": 1,
+    "unit": "식",
+    "unit_price": 120000,
+    "amount": 120000
+   }
+  ],
+  "warnings": []
+ },
+ "gen-03-commercial-invoice-sunrise": {
+  "doc_type": "CI",
+  "doc_date": "2026-11-18",
+  "doc_no": "SV-2611-087",
+  "supplier": {
+   "name": "SUNRISE VALVE CO., LTD.",
+   "tax_no": ""
+  },
+  "buyer": {
+   "name": "BEREX Tech co., Ltd",
+   "tax_no": ""
+  },
+  "currency": "USD",
+  "net_amount": 5360,
+  "tax_amount": 0,
+  "total_amount": 5360,
+  "items": [
+   {
+    "description": "Ball valve, full bore, SS316",
+    "quantity": 40,
+    "unit": "PCS",
+    "unit_price": 86.5,
+    "amount": 3460
+   },
+   {
+    "description": "Butterfly valve, wafer type",
+    "quantity": 12,
+    "unit": "PCS",
+    "unit_price": 142,
+    "amount": 1704
+   },
+   {
+    "description": "Gasket kit (PTFE)",
+    "quantity": 20,
+    "unit": "SET",
+    "unit_price": 9.8,
+    "amount": 196
+   }
+  ],
+  "warnings": []
+ },
+ "gen-04-tax-invoice-hanbit-total-error": {
+  "doc_type": "TI",
+  "doc_date": "2026-11-30",
+  "doc_no": "20261130-41000077-55120983",
+  "supplier": {
+   "name": "한빛정밀 주식회사",
+   "tax_no": "1438154078"
+  },
+  "buyer": {
+   "name": "코웨이엔텍",
+   "tax_no": "2338109371"
+  },
+  "currency": "KRW",
+  "net_amount": 1000000,
+  "tax_amount": 100000,
+  "total_amount": 1010000,
+  "items": [
+   {
+    "description": "베어링 하우징 가공",
+    "quantity": 8,
+    "unit": "EA",
+    "unit_price": 125000,
+    "amount": 1000000
+   }
+  ],
+  "warnings": [
+   "인쇄된 합계금액 1,010,000원이 공급가액 1,000,000원 + 세액 100,000원 = 1,100,000원과 맞지 않습니다(외상미수금도 1,010,000원으로 인쇄됨)."
+  ]
+ }
+}

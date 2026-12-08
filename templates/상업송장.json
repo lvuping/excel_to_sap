@@ -1,0 +1,40 @@
+{
+  "name": "상업송장",
+  "pages": "first",
+  "fields": [
+    {
+      "name": "송장번호",
+      "type": "text",
+      "anchor": "Invoice No|Invoice Number|Inv. No|CI No|C/I No"
+    },
+    {
+      "name": "송장일자",
+      "type": "date",
+      "anchor": "Invoice Date|Issue Date|Date",
+      "lines": 3
+    },
+    {
+      "name": "공급자",
+      "type": "text",
+      "anchor": "Shipper|Exporter|Seller|Beneficiary"
+    },
+    {
+      "name": "공급받는자",
+      "type": "text",
+      "anchor": "Consignee|Messrs|Buyer|Importer|Customer"
+    },
+    {
+      "name": "통화",
+      "type": "text",
+      "pattern": "\\b(USD|EUR|CNY|JPY|KRW|RMB)\\b"
+    },
+    {
+      "name": "합계",
+      "type": "number",
+      "anchor": "Grand Total|Total Amount|Total",
+      "direction": "right",
+      "nth": -1,
+      "pick": "last"
+    }
+  ]
+}
