@@ -3,7 +3,7 @@
 어떤 PDF든 글자 · 표를 뽑아 Excel 통합 문서로 정리한다. **인터넷이 끊긴 Windows PC나 Linux 서버에서 돌아야 한다**
 (소유자 조건, 2026-12-08). 그래서 클라우드 OCR · AI API는 쓰지 않는다. 2026-12-05 `pdf_extract.py`(글자만) 시작,
 2026-12-08 Excel 출력 · 표 추출 · Tesseract · PaddleOCR 엔진과 정해진 자리 값만 뽑는 템플릿 모드를 더했다. Claude로 청구서 필드를 뽑는 데모는 `../ocr_invoice/`(별개, 온라인).
-사람용 설명은 `README.md`. 이 폴더는 로컬 git 저장소다(2026-12-08, 원격 없음). `inbox/` · `outbox/`(실제 청구서 · 그 결과)는 커밋하지 않는다.
+사람용 설명은 `README.md`. 이 폴더는 git 저장소이고 GitHub 공개 저장소 `lvuping/excel_to_sap`에 올린다(소유자 요청 2026-12-08, public). README는 ko-writer 검토 2회를 거쳤다. `inbox/` · `outbox/`(실제 청구서 · 그 결과)는 커밋하지 않는다.
 
 ## 가장 쉬운 사용: inbox → outbox
 
