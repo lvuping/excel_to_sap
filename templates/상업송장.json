@@ -1,17 +1,21 @@
 {
   "name": "상업송장",
   "pages": "first",
+  "match": "Commercial Invoice|Invoice No|Consignee|Shipper",
+  "key": "송장번호",
   "fields": [
     {
       "name": "송장번호",
       "type": "text",
-      "anchor": "Invoice No|Invoice Number|Inv. No|CI No|C/I No"
+      "anchor": "Invoice No|Invoice Number|Inv. No|CI No|C/I No",
+      "column": "문서번호"
     },
     {
       "name": "송장일자",
       "type": "date",
       "anchor": "Invoice Date|Issue Date|Date",
-      "lines": 3
+      "lines": 3,
+      "column": "일자"
     },
     {
       "name": "공급자",

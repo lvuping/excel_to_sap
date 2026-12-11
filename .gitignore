@@ -3,3 +3,5 @@ outbox/
 __pycache__/
 .ruff_cache/
 *.설계.html
+watch/
+demo/

@@ -4,6 +4,12 @@
 #   ENGINE=tesseract ./run.sh  Tesseract(가볍고 빠름, 한글 약함)
 # 이미 만든 Excel이 PDF보다 새것이면 건너뛴다. 다시 만들려면 ./run.sh --force
 #
+# 폴더 감시(켜 두면 들어오는 문서를 바로 정리):
+#   ./run.sh watch           watch/inbox 에 넣은 문서를 읽어 watch/정리.xlsx 에 한 행씩 쌓고 원본은 watch/done 으로
+#   ./run.sh demo            시연: 가상 문서를 차례로 넣어 보이고 모니터 화면(demo/모니터.html)을 연다
+#   ./run.sh watch --inbox 받은문서 --excel 결과/정리.xlsx   (옵션은 uv run watch.py --help)
+#   폴더 감시 · 시연은 OCR에 PaddleOCR만 쓴다. 환경 변수 ENGINE 값은 무시한다
+#
 # 템플릿 모드(정해진 자리 값만, PDF 하나 = Excel 한 행):
 #   ./run.sh 세금계산서        templates/세금계산서.json 으로 inbox/ 의 모든 PDF → outbox/세금계산서.xlsx
 #   ./run.sh 내양식.json       템플릿 파일 경로도 된다. 템플릿 만들기: uv run template_extract.py design 샘플.pdf
@@ -14,6 +20,9 @@ engine="${ENGINE:-paddle}"
 case "$engine" in
   paddle|paddle-vl) runner="uv run --quiet --python 3.12 --with paddlepaddle --with paddleocr[doc-parser]" ;;
   *) runner="uv run --quiet" ;;
+esac
+case "$1" in
+  watch|demo) mode="$1"; shift; exec uv run --quiet --python 3.12 watch.py "$mode" "$@" ;;
 esac
 if [ -n "$1" ] && [ "$1" != "--force" ]; then
   tpl="$1"; [ -f "$tpl" ] || tpl="templates/$1.json"

@@ -42,7 +42,9 @@ MAP = {"TI": ("세금계산서", {"작성일자": "doc_date", "승인번호": "d
                          "공급받는자_등록번호": "buyer.tax_no", "공급받는자_상호": "buyer.name", "공급가액": "net_amount",
                          "세액": "tax_amount", "합계": "total_amount"}),
        "CI": ("상업송장", {"송장번호": "doc_no", "송장일자": "doc_date", "공급자": "supplier.name", "공급받는자": "buyer.name",
-                       "통화": "currency", "합계": "total_amount"})}
+                       "통화": "currency", "합계": "total_amount"}),
+       "RC": ("영수증", {"작성일자": "doc_date", "공급자_등록번호": "supplier.tax_no", "공급자_상호": "supplier.name",
+                      "공급받는자": "buyer.name", "합계": "total_amount"})}
 LABEL = {"parse": "PDF 파싱(글자 층)", "paddle": "PaddleOCR", "tesseract": "Tesseract"}
 COLOR = {"ok": (42, 157, 75), "part": (232, 164, 0), "wrong": (211, 51, 51), "miss": (211, 51, 51)}
 KO = {"ok": "맞음", "part": "일부", "wrong": "틀림", "miss": "못 찾음"}
