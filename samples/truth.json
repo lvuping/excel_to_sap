@@ -143,5 +143,319 @@
   "warnings": [
    "인쇄된 합계금액 1,010,000원이 공급가액 1,000,000원 + 세액 100,000원 = 1,100,000원과 맞지 않습니다(외상미수금도 1,010,000원으로 인쇄됨)."
   ]
+ },
+ "gen-05-tax-invoice-seum-electric": {
+  "doc_type": "TI",
+  "doc_date": "2026-12-01",
+  "doc_no": "20261201-41000077-71402215",
+  "supplier": {
+   "name": "세움전기 주식회사",
+   "tax_no": "1248155038"
+  },
+  "buyer": {
+   "name": "코웨이엔텍",
+   "tax_no": "2338109371"
+  },
+  "currency": "KRW",
+  "net_amount": 918000,
+  "tax_amount": 91800,
+  "total_amount": 1009800,
+  "items": [
+   {
+    "description": "수배전반 정기 점검",
+    "quantity": 1,
+    "unit": "식",
+    "unit_price": 450000,
+    "amount": 450000
+   },
+   {
+    "description": "배선용 차단기 교체",
+    "quantity": 6,
+    "unit": "EA",
+    "unit_price": 58000,
+    "amount": 348000
+   },
+   {
+    "description": "접지 저항 측정",
+    "quantity": 1,
+    "unit": "식",
+    "unit_price": 120000,
+    "amount": 120000
+   }
+  ],
+  "warnings": []
+ },
+ "gen-06-tax-invoice-nuri-chemical": {
+  "doc_type": "TI",
+  "doc_date": "2026-12-02",
+  "doc_no": "20261202-41000077-38817406",
+  "supplier": {
+   "name": "누리화학 주식회사",
+   "tax_no": "3128660211"
+  },
+  "buyer": {
+   "name": "코웨이엔텍",
+   "tax_no": "2338109371"
+  },
+  "currency": "KRW",
+  "net_amount": 1309000,
+  "tax_amount": 130900,
+  "total_amount": 1439900,
+  "items": [
+   {
+    "description": "응집제 PAC 17%",
+    "quantity": 50,
+    "unit": "통",
+    "unit_price": 18500,
+    "amount": 925000
+   },
+   {
+    "description": "소포제",
+    "quantity": 4,
+    "unit": "통",
+    "unit_price": 96000,
+    "amount": 384000
+   }
+  ],
+  "warnings": []
+ },
+ "gen-07-tax-invoice-haram-tools": {
+  "doc_type": "TI",
+  "doc_date": "2026-12-03",
+  "doc_no": "20261203-41000077-50093318",
+  "supplier": {
+   "name": "하람공구상사",
+   "tax_no": "1250788420"
+  },
+  "buyer": {
+   "name": "코웨이엔텍",
+   "tax_no": "2338109371"
+  },
+  "currency": "KRW",
+  "net_amount": 1090000,
+  "tax_amount": 109000,
+  "total_amount": 1199000,
+  "items": [
+   {
+    "description": "토크 렌치",
+    "quantity": 2,
+    "unit": "EA",
+    "unit_price": 168000,
+    "amount": 336000
+   },
+   {
+    "description": "육각 렌치 세트",
+    "quantity": 5,
+    "unit": "SET",
+    "unit_price": 23000,
+    "amount": 115000
+   },
+   {
+    "description": "전동 드릴 배터리",
+    "quantity": 4,
+    "unit": "EA",
+    "unit_price": 89000,
+    "amount": 356000
+   },
+   {
+    "description": "안전 장갑",
+    "quantity": 20,
+    "unit": "타",
+    "unit_price": 9500,
+    "amount": 190000
+   },
+   {
+    "description": "절삭유",
+    "quantity": 3,
+    "unit": "통",
+    "unit_price": 31000,
+    "amount": 93000
+   }
+  ],
+  "warnings": []
+ },
+ "gen-08-tax-invoice-donghae-pack": {
+  "doc_type": "TI",
+  "doc_date": "2026-12-04",
+  "doc_no": "20261204-41000077-66250791",
+  "supplier": {
+   "name": "동해포장 주식회사",
+   "tax_no": "6098144274"
+  },
+  "buyer": {
+   "name": "코웨이엔텍",
+   "tax_no": "2338109371"
+  },
+  "currency": "KRW",
+  "net_amount": 843000,
+  "tax_amount": 84300,
+  "total_amount": 927300,
+  "items": [
+   {
+    "description": "골판지 상자",
+    "quantity": 300,
+    "unit": "EA",
+    "unit_price": 1850,
+    "amount": 555000
+   },
+   {
+    "description": "완충재(에어캡)",
+    "quantity": 12,
+    "unit": "롤",
+    "unit_price": 24000,
+    "amount": 288000
+   }
+  ],
+  "warnings": []
+ },
+ "gen-09-commercial-invoice-orient-pump": {
+  "doc_type": "CI",
+  "doc_date": "2026-12-05",
+  "doc_no": "OP-2612-031",
+  "supplier": {
+   "name": "ORIENT PUMP INDUSTRIAL CO., LTD.",
+   "tax_no": ""
+  },
+  "buyer": {
+   "name": "BEREX Tech co., Ltd",
+   "tax_no": ""
+  },
+  "currency": "JPY",
+  "net_amount": 1858000.0,
+  "tax_amount": 0,
+  "total_amount": 1858000,
+  "items": [
+   {
+    "description": "Centrifugal pump, end suction",
+    "quantity": 2,
+    "unit": "SET",
+    "unit_price": 685000,
+    "amount": 1370000
+   },
+   {
+    "description": "Mechanical seal kit",
+    "quantity": 6,
+    "unit": "SET",
+    "unit_price": 42000,
+    "amount": 252000
+   },
+   {
+    "description": "Impeller, bronze",
+    "quantity": 2,
+    "unit": "PCS",
+    "unit_price": 118000,
+    "amount": 236000
+   }
+  ],
+  "warnings": []
+ },
+ "gen-10-commercial-invoice-meridian": {
+  "doc_type": "CI",
+  "doc_date": "2026-12-07",
+  "doc_no": "MF-26-1187",
+  "supplier": {
+   "name": "MERIDIAN FILTRATION GMBH",
+   "tax_no": ""
+  },
+  "buyer": {
+   "name": "BEREX Tech co., Ltd",
+   "tax_no": ""
+  },
+  "currency": "EUR",
+  "net_amount": 3172.0,
+  "tax_amount": 0,
+  "total_amount": 3172,
+  "items": [
+   {
+    "description": "Membrane filter cartridge, 0.2 µm",
+    "quantity": 24,
+    "unit": "PCS",
+    "unit_price": 64.5,
+    "amount": 1548.0
+   },
+   {
+    "description": "Filter housing, SS316",
+    "quantity": 2,
+    "unit": "PCS",
+    "unit_price": 812.0,
+    "amount": 1624.0
+   }
+  ],
+  "warnings": []
+ },
+ "gen-11-receipt-woori-hardware": {
+  "doc_type": "RC",
+  "doc_date": "2026-12-05",
+  "doc_no": "0042",
+  "supplier": {
+   "name": "우리철물",
+   "tax_no": "1252603188"
+  },
+  "buyer": {
+   "name": "코웨이엔텍",
+   "tax_no": ""
+  },
+  "currency": "KRW",
+  "net_amount": null,
+  "tax_amount": null,
+  "total_amount": 116000,
+  "items": [
+   {
+    "description": "앵커 볼트 M12",
+    "quantity": 40,
+    "unit": "",
+    "unit_price": 1200,
+    "amount": 48000
+   },
+   {
+    "description": "케이블 타이 300mm",
+    "quantity": 10,
+    "unit": "",
+    "unit_price": 3500,
+    "amount": 35000
+   },
+   {
+    "description": "실리콘(투명)",
+    "quantity": 6,
+    "unit": "",
+    "unit_price": 5500,
+    "amount": 33000
+   }
+  ],
+  "warnings": []
+ },
+ "gen-12-receipt-daon-restaurant": {
+  "doc_type": "RC",
+  "doc_date": "2026-12-08",
+  "doc_no": "1208",
+  "supplier": {
+   "name": "다온식당",
+   "tax_no": "1253711646"
+  },
+  "buyer": {
+   "name": "코웨이엔텍",
+   "tax_no": ""
+  },
+  "currency": "KRW",
+  "net_amount": null,
+  "tax_amount": null,
+  "total_amount": 104000,
+  "items": [
+   {
+    "description": "점심 정식(설비 점검 지원 인력)",
+    "quantity": 8,
+    "unit": "",
+    "unit_price": 11000,
+    "amount": 88000
+   },
+   {
+    "description": "음료",
+    "quantity": 8,
+    "unit": "",
+    "unit_price": 2000,
+    "amount": 16000
+   }
+  ],
+  "warnings": []
  }
 }

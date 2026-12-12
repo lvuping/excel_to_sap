@@ -1,19 +1,26 @@
 {
   "name": "세금계산서",
   "pages": "first",
+  "match": "세금계산서|공급가액|공급받는자",
+  "key": "승인번호",
+  "fixed": {
+    "통화": "KRW"
+  },
   "fields": [
     {
       "name": "작성일자",
       "type": "date",
       "anchor": "작성일자|작성 일자|작성연월일",
-      "lines": 2
+      "lines": 2,
+      "column": "일자"
     },
     {
       "name": "승인번호",
       "type": "text",
       "anchor": "승인번호",
       "direction": "right",
-      "pattern": "\\d{8}\\s*-?\\s*\\d{8}\\s*-?\\s*[0-9A-Za-z]{8}"
+      "pattern": "\\d{8}\\s*-?\\s*\\d{8}\\s*-?\\s*[0-9A-Za-z]{8}",
+      "column": "문서번호"
     },
     {
       "name": "공급자_등록번호",
@@ -25,7 +32,8 @@
         1
       ],
       "anchor": "등록번호|사업자번호",
-      "direction": "right"
+      "direction": "right",
+      "column": "공급자 등록번호"
     },
     {
       "name": "공급자_상호",
@@ -38,7 +46,8 @@
       ],
       "anchor": "상호|법인명",
       "direction": "right",
-      "stop": "성명|대표자"
+      "stop": "성명|대표자",
+      "column": "공급자"
     },
     {
       "name": "공급받는자_등록번호",
@@ -50,7 +59,8 @@
         1
       ],
       "anchor": "등록번호|사업자번호",
-      "direction": "right"
+      "direction": "right",
+      "column": "공급받는자 등록번호"
     },
     {
       "name": "공급받는자_상호",
@@ -63,7 +73,8 @@
       ],
       "anchor": "상호|법인명",
       "direction": "right",
-      "stop": "성명|대표자"
+      "stop": "성명|대표자",
+      "column": "공급받는자"
     },
     {
       "name": "공급가액",

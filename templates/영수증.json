@@ -1,0 +1,41 @@
+{
+  "name": "영수증",
+  "pages": "first",
+  "match": "영수증|영수함|공급대금총액|사업자등록번호",
+  "fixed": {
+    "통화": "KRW"
+  },
+  "fields": [
+    {
+      "name": "작성일자",
+      "type": "date",
+      "anchor": "작성년월일|작성일자",
+      "column": "일자"
+    },
+    {
+      "name": "공급자_등록번호",
+      "type": "bizno",
+      "anchor": "사업자등록번호|등록번호",
+      "direction": "right",
+      "column": "공급자 등록번호"
+    },
+    {
+      "name": "공급자_상호",
+      "type": "text",
+      "anchor": "상호",
+      "direction": "right",
+      "stop": "성명|대표자",
+      "column": "공급자"
+    },
+    {
+      "name": "공급받는자",
+      "type": "text",
+      "pattern": "([^\\n]+?)\\s*귀\\s*하"
+    },
+    {
+      "name": "합계",
+      "type": "number",
+      "anchor": "공급대금총액|금액합계"
+    }
+  ]
+}

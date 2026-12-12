@@ -73,6 +73,7 @@ class Field:
     lines: int = 1
     required: bool = True
     pick: str = "first"
+    column: str | None = None  # 감시 모드(watch.py): 이 값을 넣을 정리 Excel 열 이름. 없으면 필드 이름과 같은 열
 
 
 @dataclass
@@ -82,6 +83,10 @@ class Template:
     pages: str = "first"
     align: list[dict] = field(default_factory=list)
     checks: list[dict] = field(default_factory=list)
+    # 아래 셋은 감시 모드(watch.py)가 쓴다
+    match: list[str] = field(default_factory=list)  # 이 양식에만 나오는 낱말. 섞여 들어온 문서의 양식을 고를 때 본다
+    fixed: dict = field(default_factory=dict)  # 읽지 않고 늘 같은 값을 넣는 열 {"통화": "KRW"}
+    key: str | None = None  # 같은 문서가 또 들어왔는지 볼 필드(문서 번호)
 
 
 def load_template(path: Path) -> Template:
@@ -91,11 +96,12 @@ def load_template(path: Path) -> Template:
         fs.append(Field(f["name"], f.get("type", "text"), f.get("box"), _alts(f.get("anchor")),
                         f.get("direction", "auto"), f.get("pattern") or None, int(f.get("nth", 1)),
                         _alts(f.get("stop")), int(f.get("lines", 1)), bool(f.get("required", True)),
-                        f.get("pick", "first")))
+                        f.get("pick", "first"), f.get("column") or None))
     names = [f.name for f in fs]
     if len(set(names)) != len(names):
         raise SystemExit(f"{path}: 필드 이름이 겹칩니다")
-    return Template(d.get("name") or Path(path).stem, fs, d.get("pages", "first"), d.get("align", []), d.get("checks", []))
+    return Template(d.get("name") or Path(path).stem, fs, d.get("pages", "first"), d.get("align", []), d.get("checks", []),
+                    _alts(d.get("match")), dict(d.get("fixed") or {}), d.get("key") or None)
 
 
 # ---------------------------------------------------------------- 쪽 문맥
@@ -251,19 +257,47 @@ def _cell_at(ctx: PageCtx, x: float, y: float):
     return None
 
 
+def _cell_lines_below(ctx: PageCtx, hit: Hit, cell, f: Field):
+    """'Invoice No. & Date / SV-2611-087 / 18 Nov 2026'처럼 기준 글자와 값이 한 칸 안에 위아래로 있을 때."""
+    h = hit.box[3] - hit.box[1]
+    ws = [w for w in ctx.words_in(cell) if (w.y0 + w.y1) / 2 > hit.box[3] + 0.15 * h]
+    got: list[list[pe.Word]] = []
+    for line in pe.group_lines(ws):
+        if got and f.type != "text" and convert(f.type, text_of([w for g in got for w in g]))[1] is None:
+            break  # 이미 값이 읽혔으면 다음 줄은 안 붙인다
+        got.append(line)
+        if len(got) >= f.lines:
+            break
+    words = [w for g in got for w in g]
+    return (text_of(words), union(words), words) if words else None
+
+
 def grid_value(ctx: PageCtx, hit: Hit, f: Field):
-    """기준 글자가 표 칸 안이면 옆 칸 · 아래 칸 값을 쓴다."""
+    """기준 글자가 표 칸 안이면 옆 칸 · 아래 칸 값을 쓴다. (글, 칸 위치, 단어들)"""
     cx, cy = (hit.box[0] + hit.box[2]) / 2, (hit.box[1] + hit.box[3]) / 2
     loc = _cell_at(ctx, cx, cy)
     if not loc:
         return None
     t, r, c = loc
+    h = hit.box[3] - hit.box[1]
+    lo, hi = hit.box[1] - 0.4 * h, hit.box[3] + 0.4 * h
     if f.direction == "right":
-        rest = after_label(t.rows[r][c], hit.label)
+        # 기준 글자와 같은 줄의 글만 본다(표 인식이 두 행을 한 칸으로 합쳐도 아래 행 글이 섞이지 않게)
+        same = [w for w in ctx.words_in(t.boxes[r][c]) if lo <= (w.y0 + w.y1) / 2 <= hi] if t.boxes[r][c] else []
+        rest = after_label(" ".join(w.text for w in same) or t.rows[r][c].split("\n")[0], hit.label)
         if norm(rest):
-            return rest.split("\n")[0].strip(), t.boxes[r][c]  # 칸 안 '기준: 값'이면 그 줄만
-        cands = [(t.rows[r][cc], t.boxes[r][cc]) for cc in range(c + 1, len(t.rows[r])) if t.rows[r][cc].strip()]
-        return choose(cands, f)
+            return rest.strip(), t.boxes[r][c], same  # 칸 안 '기준: 값'이면 그 줄만
+        cands = []
+        for cc in range(c + 1, len(t.rows[r])):
+            b = t.boxes[r][cc]
+            ws = [w for w in ctx.words_in(b) if lo <= (w.y0 + w.y1) / 2 <= hi] if b else []
+            if ws:
+                cands.append((text_of(ws), (b, ws)))
+        got = choose(cands, f)
+        return (got[0], got[1][0], got[1][1]) if got else None
+    own = _cell_lines_below(ctx, hit, t.boxes[r][c], f) if t.boxes[r][c] else None
+    if own:
+        return own
     got, box, seen = [], None, 0
     for rr in range(r + 1, len(t.rows)):
         for cc, b in enumerate(t.boxes[rr]):
@@ -277,7 +311,7 @@ def grid_value(ctx: PageCtx, hit: Hit, f: Field):
                 break
         if len(got) >= f.lines or seen >= f.lines + 1:
             break
-    return ("\n".join(got), box) if got else None
+    return ("\n".join(got), box, ctx.words_in(box) if box else []) if got else None
 
 
 def choose(cands: list, f: Field):
@@ -441,19 +475,19 @@ BIZNO_RE = r"(?<!\d)\d{3}\s*-?\s*\d{2}\s*-?\s*\d{5}(?!\d)"
 def anchor_value(ctx: PageCtx, hit: Hit, f: Field, region):
     """(글, 단어들, 칸 위치, 찾은 방법). direction auto: 오른쪽 값이 맞으면 오른쪽, 아니면 아래."""
     dirs = [f.direction] if f.direction in ("right", "below") else ["right", "below"]
-    tried = []
+    tried, gridded = [], []
     for d in dirs:
         fd = Field(**{**f.__dict__, "direction": d})
         g = grid_value(ctx, hit, fd)
         if g:
-            text, box = g
-            words, how = (ctx.words_in(box) if box else []), "표 칸"
+            text, box, words = g
+            r = (text, words, box, f"기준 글자 '{hit.label}' → 표 칸")
+            gridded.append(fd)
         else:
             text, words = line_value(ctx, hit, fd, region)
-            box, how = None, ("오른쪽" if d == "right" else "아래")
-        r = (text, words, box, f"기준 글자 '{hit.label}' → {how}")
+            r = (text, words, None, f"기준 글자 '{hit.label}' → {'오른쪽' if d == 'right' else '아래'}")
         tried.append(r)
-        if len(dirs) == 1:
+        if len(dirs) == 1 and not (gridded and f.type != "text" and convert(f.type, text or "")[1] is not None):
             return r
         if d == "right" and norm(text or ""):
             if f.type != "text" and convert(f.type, text)[1] is None:
@@ -464,6 +498,12 @@ def anchor_value(ctx: PageCtx, hit: Hit, f: Field, region):
     below = tried[-1]
     if norm(below[0] or "") and (f.type == "text" or convert(f.type, below[0])[1] is None):
         return below
+    if f.type != "text":
+        # 표 칸 값이 종류에 안 맞으면(표 인식이 칸을 잘못 나눴을 수 있다) 글자 위치로 다시 찾는다
+        for fd in gridded:
+            lt, lw = line_value(ctx, hit, fd, region)
+            if norm(lt or "") and convert(f.type, lt)[1] is None:
+                return lt, lw, None, f"기준 글자 '{hit.label}' → {'오른쪽' if fd.direction == 'right' else '아래'}"
     return next((t for t in tried if norm(t[0] or "")), below)
 
 
@@ -502,7 +542,9 @@ def resolve(f: Field, ctx: PageCtx) -> FieldResult:
             m = re.search(pattern, text_of(pool_words))
             if m:
                 text = m.group(1) if m.groups() else m.group(0)
-                hit_words = [w for w in pool_words if norm(w.text) and norm(w.text) in norm(text)]
+                nt = norm(text)
+                least = min(len(nt), max(3, len(nt) // 3))  # '4' · '12' 같은 짧은 조각은 근거 위치에서 뺀다
+                hit_words = [w for w in pool_words if (nw := norm(w.text)) and nw in nt and len(nw) >= least]
                 words = hit_words or words
                 res.method = (res.method + " · " if res.method else "") + "패턴(영역에서 찾음)"
                 res.problems = [p for p in res.problems if p != "기준 글자를 못 찾음"]
@@ -638,6 +680,18 @@ def pick_engine(name: str) -> str:
     return "paddle" if importlib.util.find_spec("paddleocr") else "tesseract"
 
 
+def page_record(tpl: Template, f: Path, p: pe.PageResult, opt: pe.Options, engine: str, preview: bool = True) -> Record:
+    """읽어 둔 쪽 하나에서 템플릿 필드를 찾아 Record 하나로."""
+    ctx = PageCtx(f, p, opt)
+    if tpl.align:
+        ctx.tf = fit_align(tpl, ctx)
+    fields = {fd.name: resolve(fd, ctx) for fd in tpl.fields}
+    values = {k: v.value for k, v in fields.items()}
+    checks = [(c.get("name") or c["expr"], run_check(c["expr"], values)) for c in tpl.checks]
+    return Record(f.name, p.page, fields, checks, p.method, engine=engine, size=(p.width, p.height),
+                  preview=page_preview(f, p, opt) if preview else None)
+
+
 def extract_records(tpl: Template, files: list[Path], engine: str, password: str | None = None,
                     previews: bool = True) -> list[Record]:
     opt = pe.Options(engine=engine, keep_images=True, pages="1" if tpl.pages == "first" else None, password=password)
@@ -652,14 +706,7 @@ def extract_records(tpl: Template, files: list[Path], engine: str, password: str
                 print(f"[경고] {f.name}: {d.error}", file=sys.stderr)
                 continue
             for p in d.pages:
-                ctx = PageCtx(f, p, opt)
-                if tpl.align:
-                    ctx.tf = fit_align(tpl, ctx)
-                fields = {fd.name: resolve(fd, ctx) for fd in tpl.fields}
-                values = {k: v.value for k, v in fields.items()}
-                checks = [(c.get("name") or c["expr"], run_check(c["expr"], values)) for c in tpl.checks]
-                out.append(Record(f.name, p.page, fields, checks, p.method, engine=engine, size=(p.width, p.height),
-                                  preview=page_preview(f, p, opt) if previews else None))
+                out.append(page_record(tpl, f, p, opt, engine, previews))
                 p.image = None  # 메모리
             bad = sum(bool(r.problems) for rec in out[-len(d.pages):] for r in rec.fields.values())
             print(f"{f.name}: {len(d.pages)}쪽, 확인 필요 {bad}칸", file=sys.stderr)
@@ -704,7 +751,7 @@ def write_records(tpl: Template, recs: list[Record], dest: Path, crops: bool = T
             low = fr.conf is not None and fr.conf < low_conf
             if fr.problems or low:
                 cell.fill = RED if (v is None or v == "") else YEL
-                why = fr.problems + ([f"신뢰도 {fr.conf:.0f}"] if low else [])
+                why = fr.problems + ([f"신뢰도 {int(fr.conf)}"] if low else [])
                 notes.append(f"{fd.name}: {', '.join(why)}")
                 cell.comment = Comment(f"읽은 글: {fr.raw[:200]}\n{', '.join(why)}\n찾은 방법: {fr.method}", "추출")
         for c, (name, ok) in enumerate(rec.checks, 4 + len(tpl.fields)):
@@ -967,7 +1014,7 @@ input,select,textarea{font:inherit;width:100%;box-sizing:border-box} tr.sel{back
 · <b>Shift+클릭</b>한 단어는 <b>정렬 기준점</b>(파란 점)입니다. 스캔이 조금 밀려도 영역을 맞춥니다. 2개 이상 권장.<br>
 · 회색 상자는 읽힌 단어입니다. 마우스를 올리면 아래에 글이 보입니다.</div>
 <p>이름 <input id=tname style="width:200px"> 쪽 <select id=tpages style="width:auto"><option value=first>첫 쪽만</option><option value=all>모든 쪽(쪽마다 한 행)</option></select></p>
-<table id=ft><tr><th>필드</th><th>종류</th><th>기준 글자</th><th>방향</th><th>패턴</th><th>영역 안 글</th><th></th></tr></table>
+<table id=ft><tr><th>필드</th><th>종류</th><th>기준 글자</th><th>방향</th><th>패턴</th><th title="감시 모드(watch.py)에서 이 값을 넣을 정리 Excel 열. 비우면 필드 이름과 같은 열">정리 열</th><th>영역 안 글</th><th></th></tr></table>
 <p>검산(한 줄에 하나, 「이름: 식」) <textarea id=checks rows=3 placeholder="합계 검산: {합계} == {공급가액} + {세액}"></textarea></p>
 <p>정렬 기준점: <span id=al>없음</span></p>
 <button id=save>JSON 저장</button> <label><button onclick="document.getElementById('load').click()">JSON 불러오기</button></label>
@@ -1045,6 +1092,7 @@ function render() {
       "<td><input data-k=anchor value='" + esc(f.anchor) + "' placeholder='없으면 영역 글'></td>" +
       "<td><select data-k=direction>" + opt(f.direction, [["auto", "자동"], ["right", "오른쪽"], ["below", "아래"]]) + "</select></td>" +
       "<td><input data-k=pattern value='" + esc(f.pattern) + "'></td>" +
+      "<td><input data-k=column value='" + esc(f.column || "") + "' placeholder='필드 이름'></td>" +
       "<td style='max-width:120px;font-size:11px;color:#555'>" + esc(f.box ? boxText(f.box) : "") + "</td>" +
       "<td><button data-del=1>×</button></td>";
     r.onclick = function (ev) { if (ev.target.tagName === "TD") { sel = i; render(); } };
@@ -1068,9 +1116,13 @@ function result() {
   o.fields = tpl.fields.map(function (f) {
     var x = {name: f.name, type: f.type}; if (f.box) x.box = f.box;
     if (f.anchor) { x.anchor = f.anchor; if (f.direction !== "auto") x.direction = f.direction; }
-    if (f.pattern) x.pattern = f.pattern; return x;
+    if (f.pattern) x.pattern = f.pattern; if (f.column) x.column = f.column;
+    for (var k in (f.more || {})) x[k] = f.more[k];
+    return x;
   });
-  var c = checks(); if (c.length) o.checks = c; return o;
+  var c = checks(); if (c.length) o.checks = c;
+  for (var k in (tpl.more || {})) o[k] = tpl.more[k];
+  return o;
 }
 function dump() { document.getElementById("out").value = JSON.stringify(result(), null, 2); }
 document.getElementById("save").onclick = function () {
@@ -1082,9 +1134,12 @@ document.getElementById("load").onchange = function (e) {
   var fr = new FileReader();
   fr.onload = function () {
     var o = JSON.parse(fr.result);
-    tpl = {name: o.name, pages: o.pages || "first", align: o.align || [], fields: (o.fields || []).map(function (f) {
-      return {name: f.name, type: f.type || "text", box: f.box || null, anchor: Array.isArray(f.anchor) ? f.anchor.join("|") : (f.anchor || ""), direction: f.direction || "auto", pattern: f.pattern || ""};
+    var known = {name: 1, type: 1, box: 1, anchor: 1, direction: 1, pattern: 1, column: 1};
+    tpl = {name: o.name, pages: o.pages || "first", align: o.align || [], more: {}, fields: (o.fields || []).map(function (f) {
+      var more = {}; for (var k in f) if (!known[k]) more[k] = f[k];  // nth · stop · lines · pick · required 는 그대로 둔다
+      return {name: f.name, type: f.type || "text", box: f.box || null, anchor: Array.isArray(f.anchor) ? f.anchor.join("|") : (f.anchor || ""), direction: f.direction || "auto", pattern: f.pattern || "", column: f.column || "", more: more};
     })};
+    ["match", "fixed", "key"].forEach(function (k) { if (o[k] !== undefined) tpl.more[k] = o[k]; });  // 감시 모드 설정
     document.getElementById("tname").value = o.name || ""; document.getElementById("tpages").value = tpl.pages;
     document.getElementById("checks").value = (o.checks || []).map(function (c) { return (c.name ? c.name + ": " : "") + c.expr; }).join("\n");
     sel = -1; render();
